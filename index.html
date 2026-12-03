@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlexiCalc 2.0 | Reagan Tech</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #101827;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 5px;
+}
+
+p {
+    color: #94a3b8;
+}
+
+#calculator {
+    max-width: 400px;
+    margin: 35px auto;
+    padding: 20px;
+    background: #1e293b;
+    border-radius: 18px;
+}
+
+#display {
+    width: 100%;
+    height: 75px;
+    margin: 20px 0;
+    padding: 12px;
+    background: #0f172a;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: white;
+    text-align: right;
+    font-size: 30px;
+    outline: none;
+}
+
+#display:focus {
+    border-color: #64748b;
+}
+
+#display::placeholder {
+    color: #64748b;
+}
+
+#buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    height: 60px;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    color: white;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+button:active {
+    background: #64748b;
+    transform: scale(0.96);
+}
+
+.utility-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.utility-buttons button {
+    background: #475569;
+}
+
+.operator {
+    background: #475569;
+}
+
+.equals {
+    background: #2563eb;
+}
+
+.history {
+    margin-top: 25px;
+    padding: 15px;
+    background: #0f172a;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.history h3 {
+    margin-top: 0;
+}
+
+#historyList {
+    padding-left: 20px;
+    color: #cbd5e1;
+    overflow-wrap: anywhere;
+}
+
+#historyList li {
+    margin-bottom: 10px;
+}
+
+.history-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.history-controls button {
+    height: 35px;
+    padding: 0 12px;
+    font-size: 13px;
+    background: #334155;
+}
+
+#message {
+    min-height: 18px;
+    color: #f87171;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+
+body{
+padding:10px;
+}
+    #calculator {
+        width:100%;
+        max-width:420px;
+        margin: 15px auto;
+        padding: 15px;
+    }
+ #display{
+       width:100%
+       height:75px;
+       font-size:28px;
+       padding:12px;
+       margin:15px 0;
+   }
+
+    buttons {
+        gap:9px;
+    }
+  #buttons{
+     height:65px;
+     font-size:23px;
+     touch-action:manipulation;
+   }
+
+    .history {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101827">
+<meta name="viewport" content="width=device-width,
+initial-scale=1.0">
+
+<h1>FlexiCalc</h1>
+<p>A product of Reagan Tech</p>
+
+<div id="calculator">
+
+    <!-- Editable calculator display -->
+    <input
+        type="text"
+        id="display"
+        value="0"
+        placeholder="Enter calculation"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Calculator display"
+    >
+
+    <div id="message"></div>
+
+    <!-- Editing buttons -->
+    <div class="utility-buttons">
+        <button type="button" data-action="clear">AC</button>
+        <button type="button" data-action="backspace">DEL</button>
+    </div>
+
+    <!-- Calculator buttons -->
+    <div id="buttons">
+
+        <button type="button" data-insert="(">(</button>
+        <button type="button" data-insert=")">)</button>
+        <button type="button" data-insert="%">%</button>
+        <button type="button" data-action="clear" class="operator">C</button>
+
+        <button type="button" data-insert="7">7</button>
+        <button type="button" data-insert="8">8</button>
+        <button type="button" data-insert="9">9</button>
+        <button type="button" data-insert="/" class="operator">÷</button>
+
+        <button type="button" data-insert="4">4</button>
+        <button type="button" data-insert="5">5</button>
+        <button type="button" data-insert="6">6</button>
+        <button type="button" data-insert="*" class="operator">×</button>
+
+        <button type="button" data-insert="1">1</button>
+        <button type="button" data-insert="2">2</button>
+        <button type="button" data-insert="3">3</button>
+        <button type="button" data-insert="-" class="operator">-</button>
+
+        <button type="button" data-insert="0">0</button>
+        <button type="button" data-insert=".">.</button>
+        <button type="button" data-action="equals" class="equals">=</button>
+        <button type="button" data-insert="+" class="operator">+</button>
+
+    </div>
+
+    <!-- Calculation history -->
+    <div class="history">
+
+        <div class="history-controls">
+            <h3>Calculation History</h3>
+            <button type="button" id="clearHistory">Clear history</button>
+        </div>
+
+        <ol id="historyList">
+            <li>No calculations yet</li>
+        </ol>
+
+    </div>
+
+</div>
+
+<script>
+
+(function () {
+
+"use strict";
+
+const display = document.getElementById("display");
+const buttons = document.getElementById("buttons");
+const utilityButtons = document.querySelector(".utility-buttons");
+const message = document.getElementById("message");
+const historyList = document.getElementById("historyList");
+const clearHistory = document.getElementById("clearHistory");
+
+let history = [];
+
+let lastResult = false;
+
+const allowedCharacters = /^[0-9+\-*/().%\s]*$/;
+
+
+// DISPLAY FUNCTIONS
+
+function getExpression() {
+    return display.value === "0" ? "" : display.value;
+}
+
+function showMessage(text) {
+    message.textContent = text;
+}
+
+function updateDisplay(value) {
+    display.value = value || "0";
+    showMessage("");
+}
+
+
+// INSERT TEXT AT CURSOR
+
+function insertAtCursor(text) {
+
+    let value = getExpression();
+
+    let start = display.selectionStart;
+    let end = display.selectionEnd;
+
+    if (start === null || end === null) {
+        start = value.length;
+        end = value.length;
+    }
+
+    const result =
+        value.slice(0, start) +
+        text +
+        value.slice(end);
+
+    if (!allowedCharacters.test(result)) return;
+
+    updateDisplay(result);
+
+    const newPosition = start + text.length;
+
+    display.focus();
+    display.setSelectionRange(newPosition, newPosition);
+
+    lastResult = false;
+}
+
+
+// CLEAR CALCULATOR
+
+function clearCalculator() {
+    updateDisplay("0");
+    lastResult = false;
+    display.focus();
+    display.setSelectionRange(0, 0);
+}
+
+
+// BACKSPACE
+
+function backspace() {
+
+    let value = getExpression();
+
+    let start = display.selectionStart;
+    let end = display.selectionEnd;
+
+    if (start === end && start > 0) {
+        start--;
+    }
+
+    if (start === end) return;
+
+    value = value.slice(0, start) + value.slice(end);
+
+    updateDisplay(value);
+
+    display.focus();
+    display.setSelectionRange(start, start);
+
+    lastResult = false;
+}
+
+
+// DELETE KEY
+
+function deleteForward() {
+
+    let value = getExpression();
+
+    let start = display.selectionStart;
+    let end = display.selectionEnd;
+
+    if (start === end && end < value.length) {
+        end++;
+    }
+
+    if (start === end) return;
+
+    value = value.slice(0, start) + value.slice(end);
+
+    updateDisplay(value);
+
+    display.focus();
+    display.setSelectionRange(start, start);
+
+    lastResult = false;
+}
+
+
+// CALCULATOR ENGINE
+// Uses mathematical parsing instead of eval().
+
+function calculateExpression(expression) {
+
+    const input = expression.replace(/\s+/g, "");
+
+    if (!input) {
+        throw new Error("Enter a calculation");
+    }
+
+    const tokens = input.match(
+        /(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/%]/g
+    );
+
+    if (!tokens || tokens.join("") !== input) {
+        throw new Error("Invalid expression");
+    }
+
+    let position = 0;
+
+    function parseExpression() {
+
+        let result = parseTerm();
+
+        while (
+            tokens[position] === "+" ||
+            tokens[position] === "-"
+        ) {
+
+            const op = tokens[position++];
+
+            const right = parseTerm();
+
+            if (op === "+") {
+                result += right;
+            } else {
+                result -= right;
+            }
+        }
+
+        return result;
+    }
+
+    function parseTerm() {
+
+        let result = parseFactor();
+
+        while (
+            tokens[position] === "*" ||
+            tokens[position] === "/"
+        ) {
+
+            const op = tokens[position++];
+
+            const right = parseFactor();
+
+            if (op === "*") {
+                result *= right;
+            } else {
+
+                if (right === 0) {
+                    throw new Error("Cannot divide by zero");
+                }
+
+                result /= right;
+            }
+        }
+
+        return result;
+    }
+
+    function parseFactor() {
+
+        let result;
+
+        if (tokens[position] === "+") {
+            position++;
+            result = parseFactor();
+        }
+
+        else if (tokens[position] === "-") {
+            position++;
+            result = -parseFactor();
+        }
+
+        else if (tokens[position] === "(") {
+
+            position++;
+
+            result = parseExpression();
+
+            if (tokens[position] !== ")") {
+                throw new Error("Missing closing bracket");
+            }
+
+            position++;
+        }
+
+        else {
+
+            const token = tokens[position];
+
+            if (!token || !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(token)) {
+                throw new Error("Invalid number");
+            }
+
+            result = Number(token);
+            position++;
+        }
+
+        while (tokens[position] === "%") {
+            result /= 100;
+            position++;
+        }
+
+        return result;
+    }
+
+    const answer = parseExpression();
+
+    if (position !== tokens.length) {
+        throw new Error("Invalid expression");
+    }
+
+    if (!Number.isFinite(answer)) {
+        throw new Error("Invalid result");
+    }
+
+    return Number(answer.toPrecision(12)).toString();
+}
+
+
+// CALCULATE RESULT
+
+function calculate() {
+
+    const expression = getExpression();
+
+    if (!expression) return;
+
+    try {
+
+        const result = calculateExpression(expression);
+
+        addHistory(expression, result);
+
+        updateDisplay(result);
+
+        lastResult = true;
+
+        display.focus();
+        display.setSelectionRange(
+            display.value.length,
+            display.value.length
+        );
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+    }
+}
+
+
+// HISTORY
+
+function addHistory(expression, result) {
+
+    history.unshift({
+        expression: expression,
+        result: result
+    });
+
+    if (history.length > 10) {
+        history.pop();
+    }
+
+    renderHistory();
+}
+
+function renderHistory() {
+
+    historyList.innerHTML = "";
+
+    if (history.length === 0) {
+
+        const item = document.createElement("li");
+        item.textContent = "No calculations yet";
+        historyList.appendChild(item);
+
+        return;
+    }
+
+    history.forEach(function (entry) {
+
+        const item = document.createElement("li");
+
+        item.textContent =
+            entry.expression + " = " + entry.result;
+
+        item.style.cursor = "pointer";
+
+        item.addEventListener("click", function () {
+
+            updateDisplay(entry.result);
+
+            lastResult = true;
+
+            display.focus();
+            display.setSelectionRange(
+                display.value.length,
+                display.value.length
+            );
+
+        });
+
+        historyList.appendChild(item);
+
+    });
+}
+
+
+// AUTOMATIC PARENTHESES
+
+function insertParenthesis() {
+
+    const value = getExpression();
+
+    const open = (value.match(/\(/g) || []).length;
+    const close = (value.match(/\)/g) || []).length;
+
+    const start = display.selectionStart;
+    const end = display.selectionEnd;
+
+    if (start !== end) {
+        insertAtCursor("(");
+        return;
+    }
+
+    const previous = value[start - 1] || "";
+
+    if (
+        open > close &&
+        /[\d.)]/.test(previous)
+    ) {
+        insertAtCursor(")");
+    } else {
+        insertAtCursor("(");
+    }
+}
+
+
+// BUTTON EVENTS
+
+buttons.addEventListener("click", function (event) {
+
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+    if (button.dataset.insert !== undefined) {
+
+        if (lastResult) {
+            const value = button.dataset.insert;
+
+            if (/^\d$/.test(value) || value === "(" || value === ".") {
+                clearCalculator();
+            }
+
+            lastResult = false;
+        }
+
+        if (button.dataset.insert === "()") {
+            insertParenthesis();
+        } else {
+            insertAtCursor(button.dataset.insert);
+        }
+
+    }
+
+    if (button.dataset.action === "equals") {
+        calculate();
+    }
+
+});
+
+
+// CLEAR AND BACKSPACE BUTTONS
+
+utilityButtons.addEventListener("click", function (event) {
+
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+    if (button.dataset.action === "clear") {
+        clearCalculator();
+    }
+
+    if (button.dataset.action === "backspace") {
+        backspace();
+    }
+
+});
+
+
+// THE C BUTTON
+
+buttons.addEventListener("click", function (event) {
+
+    const button = event.target.closest("button");
+
+    if (button && button.dataset.action === "clear") {
+        clearCalculator();
+    }
+
+});
+
+
+// KEYBOARD SUPPORT
+
+display.addEventListener("keydown", function (event) {
+
+    if (event.key === "Enter" || event.key === "=") {
+
+        event.preventDefault();
+        calculate();
+
+    }
+
+    if (event.key === "Escape") {
+
+        event.preventDefault();
+        clearCalculator();
+
+    }
+
+    if (
+        ["ArrowLeft", "ArrowRight", "Home", "End",
+         "Backspace", "Delete"].includes(event.key)
+    ) {
+        // Allow normal cursor movement and deletion.
+    }
+
+});
+
+
+// INPUT VALIDATION
+
+display.addEventListener("input", function () {
+
+    const start = display.selectionStart;
+
+    const original = display.value;
+
+    const cleaned = original.replace(
+        /[^0-9+\-*/().%\s]/g,
+        ""
+    );
+
+    if (cleaned !== original) {
+
+        display.value = cleaned;
+
+        display.setSelectionRange(
+            Math.min(start - (original.length - cleaned.length), cleaned.length),
+            Math.min(start - (original.length - cleaned.length), cleaned.length)
+        );
+    }
+
+    lastResult = false;
+    showMessage("");
+
+});
+
+
+// HISTORY CLEAR BUTTON
+
+clearHistory.addEventListener("click", function () {
+
+    history = [];
+    renderHistory();
+
+});
+
+
+// INITIALIZE
+
+updateDisplay("0");
+renderHistory();
+
+})();
+
+<script>
+if("serviceWorker"in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+   .then(()=>console.log("FlexiCalc offline support enabled"))
+   .catch(error=>console.error("Service Worker error:",error));
+});
+}
+</script>
+</body>
+</html>

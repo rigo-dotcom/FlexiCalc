@@ -1,0 +1,9 @@
+{
+"name":"FlexiCalc",
+"short_name":"FlexiCalc",
+"description":"A smart calculator developed by Reagan",
+"start_url":standalone",
+"background_color":"#101827",
+"theme_color":"#101827",
+"orientation":"portrait"
+}
